@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+*.apk
+*.ipa
+*.zip
+
+# Electron
+electron-pc/dist/
+electron-pc/out/
+electron-pc/node_modules/
+electron-pc/build-*.txt
+
+# Android build
+android/.gradle/
+android/build/
+android/app/build/
+android/app/*.apk
+android/captures/
+android/local.properties
+
+# iOS build artifacts (keep project structure, ignore build output)
+ios/App/App/build/
+ios/App/App/DerivedData/
+ios/App/App/Pods/
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Generated images (too large for git)
+generated-images/
+
+# APK on root
+经络穴位疗法.apk
+
+# WorkBuddy
+.workbuddy/

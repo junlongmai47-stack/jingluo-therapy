@@ -1,0 +1,33 @@
+{
+  "name": "jingluo-therapy-pc",
+  "version": "1.0.0",
+  "description": "中医经络穴位疗法 PC端",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.jingluo.therapy.pc",
+    "productName": "经络穴位疗法",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "dir",
+      "signAndEditExecutable": false,
+      "sign": null
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "sw.js",
+      "manifest.json",
+      "icons/**"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  }
+}

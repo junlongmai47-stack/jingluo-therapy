@@ -1,0 +1,11 @@
+{
+  "appId": "com.jingluo.therapy",
+  "appName": "经络穴位疗法",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FAF8F5"
+  }
+}

@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#B5453A">
+    <title>经络穴位疗法</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --primary: #B5453A;
+            --primary-dark: #8B2500;
+            --bg: #FAF8F5;
+            --bg-white: #FFFFFF;
+            --text-primary: #2C1810;
+            --text-secondary: #5C4033;
+            --text-muted: #8B7355;
+            --border: #E8DDD0;
+            --border-light: #F0E8DD;
+            --card-shadow: 0 2px 12px rgba(44, 24, 16, 0.08);
+            --red: #D32F2F;
+            --black-mark: #212121;
+            --gold: #FFB300;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .app-container { max-width: 430px; margin: 0 auto; min-height: 100vh; position: relative; background: var(--bg); }
+
+        .app-header {
+            position: sticky; top: 0; z-index: 100;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white; padding: 0;
+            box-shadow: 0 4px 20px rgba(181, 69, 58, 0.3);
+        }
+        .header-content {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px;
+            padding-top: calc(16px + env(safe-area-inset-top, 0px));
+        }
+        .header-title { font-size: 20px; font-weight: 600; letter-spacing: 2px; }
+        .header-subtitle { font-size: 11px; opacity: 0.8; letter-spacing: 1px; margin-top: 2px; }
+        .header-back {
+            width: 36px; height: 36px; border-radius: 50%; border: none;
+            background: rgba(255,255,255,0.15); color: white; font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition); backdrop-filter: blur(10px);
+        }
+        .header-back:active { background: rgba(255,255,255,0.3); transform: scale(0.92); }
+        .header-actions { display: flex; gap: 8px; }
+        .header-btn {
+            width: 36px; height: 36px; border-radius: 50%; border: none;
+            background: rgba(255,255,255,0.15); color: white; font-size: 16px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition); backdrop-filter: blur(10px);
+        }
+        .header-btn:active { background: rgba(255,255,255,0.3); transform: scale(0.92); }
+        .header-deco {
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), var(--primary), var(--gold), transparent);
+        }
+
+        .page { display: none; padding-bottom: 80px; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .search-bar { margin: 16px 16px 8px; position: relative; }
+        .search-bar input {
+            width: 100%; padding: 12px 16px 12px 42px; border: 1.5px solid var(--border);
+            border-radius: 24px; font-size: 14px; background: var(--bg-white);
+            color: var(--text-primary); transition: var(--transition); outline: none;
+        }
+        .search-bar input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(181, 69, 58, 0.1); }
+        .search-bar input::placeholder { color: var(--text-muted); }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 16px; }
+
+        .list-section-title { font-size: 12px; color: var(--text-muted); padding: 12px 20px 6px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .record-card {
+            margin: 8px 16px; background: var(--bg-white); border-radius: var(--radius);
+            padding: 16px 16px 16px 48px; box-shadow: var(--card-shadow); cursor: pointer;
+            transition: var(--transition); border: 1px solid var(--border-light);
+            position: relative; overflow: hidden;
+        }
+        .record-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+            background: linear-gradient(180deg, var(--primary), var(--gold)); border-radius: 4px 0 0 4px;
+        }
+        .record-card:active { transform: scale(0.98); box-shadow: 0 1px 6px rgba(0,0,0,0.1); }
+        .record-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .record-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .record-date { font-size: 12px; color: var(--text-muted); }
+        .record-summary { display: flex; gap: 8px; flex-wrap: wrap; }
+        .record-tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+        .tag-normal { background: #E8F5E9; color: #2E7D32; }
+        .tag-xu { background: #FFEBEE; color: var(--red); }
+        .tag-shi { background: #E3F2FD; color: #1565C0; }
+        .tag-mix { background: #FFF8E1; color: #E65100; }
+
+        .record-checkbox {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: var(--transition); background: var(--bg-white); z-index: 2;
+        }
+        .record-checkbox.checked { background: var(--primary); border-color: var(--primary); color: white; }
+        .record-checkbox svg { width: 14px; height: 14px; opacity: 0; transition: opacity 0.2s; }
+        .record-checkbox.checked svg { opacity: 1; }
+
+        .record-delete {
+            position: absolute; right: 12px; top: 12px; width: 28px; height: 28px;
+            border: none; background: transparent; color: var(--text-muted); font-size: 14px;
+            cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .record-delete:hover { background: #FFEBEE; color: var(--red); }
+
+        .empty-state { text-align: center; padding: 60px 40px; color: var(--text-muted); }
+        .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+        .empty-state-text { font-size: 15px; margin-bottom: 4px; }
+        .empty-state-sub { font-size: 12px; opacity: 0.7; }
+
+        .fab {
+            position: fixed; bottom: 32px; right: calc(50% - 195px);
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white; border: none; font-size: 28px; cursor: pointer;
+            box-shadow: 0 4px 16px rgba(181, 69, 58, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition); z-index: 50;
+        }
+        .fab:active { transform: scale(0.9); }
+        @media (min-width: 431px) { .fab { right: calc(50% - 195px); } }
+
+        .batch-bar {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 430px; padding: 12px 16px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            background: rgba(250, 248, 245, 0.98); backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-light); display: none; gap: 12px;
+            z-index: 50; align-items: center;
+        }
+        .batch-bar.active { display: flex; }
+        .batch-info { flex: 1; font-size: 14px; color: var(--text-secondary); }
+        .batch-info span { font-weight: 600; color: var(--primary); }
+        .btn-batch { padding: 10px 20px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; transition: var(--transition); }
+        .btn-batch-selectall { background: var(--bg-white); color: var(--text-secondary); border: 1.5px solid var(--border); }
+        .btn-batch-delete { background: var(--red); color: white; }
+
+        .patient-info { margin: 16px; background: var(--bg-white); border-radius: var(--radius); padding: 16px; box-shadow: var(--card-shadow); border: 1px solid var(--border-light); }
+        .patient-info-row { display: flex; gap: 12px; }
+        .patient-info-row .field { flex: 1; }
+        .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+        .field input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; background: var(--bg); color: var(--text-primary); outline: none; transition: var(--transition); }
+        .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(181, 69, 58, 0.1); }
+
+        .acupoint-section { margin: 0 8px 16px; display: none; }
+        .acupoint-section.active { display: block; }
+        .section-card { background: var(--bg-white); border-radius: var(--radius); box-shadow: var(--card-shadow); border: 1px solid var(--border-light); overflow: hidden; }
+        .section-header { padding: 14px 16px; font-size: 15px; font-weight: 600; color: var(--text-primary); border-bottom: 1px solid var(--border-light); display: flex; align-items: center; gap: 8px; }
+        .section-header-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+
+        .acupoint-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .acupoint-table thead th { background: var(--bg); padding: 6px 2px; font-size: 11px; font-weight: 600; color: var(--text-secondary); text-align: center; border-bottom: 1px solid var(--border-light); position: sticky; top: 0; }
+        .acupoint-table tbody td { padding: 4px 2px; text-align: center; border-bottom: 1px solid var(--border-light); font-size: 12px; vertical-align: middle; }
+        .acupoint-table tbody tr:last-child td { border-bottom: none; }
+        .acupoint-table .col-num { width: 36px; font-size: 11px; color: var(--text-muted); font-weight: 500; }
+        .acupoint-table .col-name { text-align: left; font-weight: 500; color: var(--text-primary); white-space: nowrap; width: 48px; }
+        .acupoint-table .col-value { width: 44px; }
+        .acupoint-table .col-divider { width: 4px; background: var(--border); border-left: 1px solid var(--border); border-right: 1px solid var(--border); padding: 0; }
+
+        .value-input { width: 40px; padding: 4px 2px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 13px; text-align: center; background: var(--bg); color: var(--text-primary); outline: none; transition: var(--transition); -webkit-appearance: none; }
+        .value-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(181, 69, 58, 0.1); }
+
+        .value-cell { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+        .mark-xu { border: 2px solid var(--red) !important; border-radius: 50%; background: rgba(211, 47, 47, 0.05); }
+        .mark-shi { border: 2px solid var(--black-mark) !important; border-radius: 50%; background: rgba(33, 33, 33, 0.05); }
+        .star-mark { position: absolute; top: -6px; right: -8px; font-size: 10px; color: var(--gold); animation: starPulse 1.5s ease-in-out infinite; filter: drop-shadow(0 0 2px rgba(255, 179, 0, 0.5)); z-index: 5; }
+        @keyframes starPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+        .median-row td { background: linear-gradient(135deg, #FFF8E1, #FFF3E0) !important; font-weight: 600; color: var(--primary-dark) !important; border-top: 2px solid var(--gold) !important; }
+        .median-value { font-size: 14px; font-weight: 700; }
+        .median-label { display: inline-block; padding: 1px 4px; border-radius: 6px; font-size: 10px; font-weight: 500; margin-left: 2px; }
+        .label-normal { background: #C8E6C9; color: #2E7D32; }
+        .label-xu { background: #FFCDD2; color: var(--red); }
+        .label-shi { background: #BBDEFB; color: #1565C0; }
+        .table-header-top th { font-size: 11px; padding: 4px 2px; background: var(--bg); }
+
+        .save-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; padding: 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(250, 248, 245, 0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border-light); display: flex; gap: 12px; z-index: 50; }
+        .btn-save { flex: 1; padding: 14px; border: none; border-radius: var(--radius-sm); font-size: 16px; font-weight: 600; cursor: pointer; transition: var(--transition); background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 4px 12px rgba(181, 69, 58, 0.3); }
+        .btn-save:active { transform: scale(0.97); }
+        .btn-secondary { padding: 14px 20px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; background: var(--bg-white); color: var(--text-secondary); transition: var(--transition); }
+        .btn-secondary:active { transform: scale(0.97); background: var(--bg); }
+
+        .detail-patient { margin: 16px; background: var(--bg-white); border-radius: var(--radius); padding: 20px; box-shadow: var(--card-shadow); border: 1px solid var(--border-light); text-align: center; }
+        .detail-patient-name { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+        .detail-patient-date { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+        .detail-overview { display: flex; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+        .overview-chip { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .overview-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        .chart-card { margin: 0 16px 16px; background: var(--bg-white); border-radius: var(--radius); box-shadow: var(--card-shadow); border: 1px solid var(--border-light); overflow: hidden; }
+        .chart-card .section-header { cursor: pointer; user-select: none; }
+        .chart-card canvas { width: 100%; height: 200px; padding: 8px; }
+
+        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--text-primary); color: white; padding: 12px 24px; border-radius: 24px; font-size: 14px; font-weight: 500; z-index: 1000; opacity: 0; transition: all 0.3s ease; pointer-events: none; white-space: nowrap; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .dialog-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .dialog-overlay.show { opacity: 1; pointer-events: auto; }
+        .dialog-box { background: var(--bg-white); border-radius: var(--radius); padding: 24px; margin: 20px; max-width: 320px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.3s; }
+        .dialog-overlay.show .dialog-box { transform: scale(1); }
+        .dialog-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); }
+        .dialog-msg { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+        .dialog-actions { display: flex; gap: 12px; justify-content: flex-end; }
+        .dialog-btn { padding: 10px 20px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; transition: var(--transition); }
+        .dialog-btn-cancel { background: var(--bg); color: var(--text-secondary); }
+        .dialog-btn-confirm { background: var(--red); color: white; }
+        .dialog-btn-confirm:active { transform: scale(0.95); }
+
+        ::-webkit-scrollbar { width: 0; height: 0; }
+
+        .legend-bar { display: flex; justify-content: center; gap: 12px; margin: 8px 8px 0; padding: 8px; background: var(--bg-white); border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-size: 10px; color: var(--text-muted); flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 4px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid; }
+        .legend-dot.red { border-color: var(--red); }
+        .legend-dot.black { border-color: var(--black-mark); }
+        .legend-star { color: var(--gold); font-size: 12px; }
+
+        .hidden { display: none !important; }
+
+        /* ===== 分析解读样式 ===== */
+        .analysis-section { margin: 8px 16px 16px; }
+        .analysis-header {
+            display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius) var(--radius) 0 0; color: white; font-size: 15px; font-weight: 600;
+        }
+        .analysis-header-icon { font-size: 18px; }
+        .analysis-body { background: var(--bg-white); border-radius: 0 0 var(--radius) var(--radius); border: 1px solid var(--border-light); border-top: none; box-shadow: var(--card-shadow); overflow: hidden; }
+        .analysis-empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
+        .analysis-item {
+            border-bottom: 1px solid var(--border-light); padding: 14px 16px;
+        }
+        .analysis-item:last-child { border-bottom: none; }
+        .analysis-item-title {
+            display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+        }
+        .analysis-point-badge {
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            color: white; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 10px; white-space: nowrap;
+        }
+        .analysis-point-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .analysis-point-pos { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+        .analysis-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .analysis-col-xu {
+            background: rgba(211, 47, 47, 0.04); border: 1px solid rgba(211, 47, 47, 0.2);
+            border-radius: var(--radius-sm); padding: 10px;
+        }
+        .analysis-col-shi {
+            background: rgba(33, 33, 33, 0.04); border: 1px solid rgba(33, 33, 33, 0.18);
+            border-radius: var(--radius-sm); padding: 10px;
+        }
+        .analysis-col-common {
+            grid-column: 1 / -1;
+            background: rgba(181, 69, 58, 0.04); border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm); padding: 10px;
+        }
+        .analysis-col-label {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 4px;
+        }
+        .analysis-col-xu .analysis-col-label { color: var(--red); }
+        .analysis-col-shi .analysis-col-label { color: var(--black-mark); }
+        .analysis-col-common .analysis-col-label { color: var(--primary); }
+        .analysis-col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .analysis-col-xu .analysis-col-dot { background: var(--red); }
+        .analysis-col-shi .analysis-col-dot { background: var(--black-mark); }
+        .analysis-col-common .analysis-col-dot { background: var(--primary); }
+        .analysis-col-text { font-size: 11px; color: var(--text-secondary); line-height: 1.7; }
+        .analysis-meridian-info {
+            font-size: 10px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.6; padding: 6px 8px;
+            background: var(--bg); border-radius: 6px; border-left: 3px solid var(--gold);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <button class="header-back hidden" id="btnBack" onclick="goBack()">&#8592;</button>
+                <div>
+                    <div class="header-title" id="headerTitle">经络穴位疗法</div>
+                    <div class="header-subtitle" id="headerSubtitle">经络能量检测记录</div>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn hidden" id="btnChart" onclick="toggleChart()">&#128202;</button>
+                    <button class="header-btn" id="btnManage" onclick="toggleSelectMode()">&#9881;</button>
+                </div>
+            </div>
+            <div class="header-deco"></div>
+        </header>
+
+        <div class="toast" id="toast"></div>
+
+        <div class="dialog-overlay" id="dialog">
+            <div class="dialog-box">
+                <div class="dialog-title" id="dialogTitle">确认删除</div>
+                <div class="dialog-msg" id="dialogMsg">删除后无法恢复，确定要删除吗？</div>
+                <div class="dialog-actions">
+                    <button class="dialog-btn dialog-btn-cancel" onclick="closeDialog()">取消</button>
+                    <button class="dialog-btn dialog-btn-confirm" id="dialogConfirm">删除</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page active" id="pageList">
+            <div class="search-bar">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" placeholder="搜索患者姓名..." id="searchInput" oninput="renderList()">
+            </div>
+            <div class="list-section-title" id="listSectionTitle">历史记录</div>
+            <div id="recordList"></div>
+            <button class="fab" id="fabNew" onclick="newRecord()">+</button>
+
+            <div class="batch-bar" id="batchBar">
+                <div class="batch-info">已选 <span id="batchCount">0</span> 项</div>
+                <button class="btn-batch btn-batch-selectall" onclick="toggleSelectAll()" id="btnSelectAll">全选</button>
+                <button class="btn-batch btn-batch-delete" onclick="confirmBatchDelete()">删除</button>
+            </div>
+        </div>
+
+        <div class="page" id="pageEdit">
+            <div class="patient-info">
+                <div class="patient-info-row">
+                    <div class="field">
+                        <label>患者姓名</label>
+                        <input type="text" id="patientName" placeholder="请输入姓名">
+                    </div>
+                    <div class="field">
+                        <label>检测日期</label>
+                        <input type="date" id="patientDate">
+                    </div>
+                </div>
+            </div>
+
+            <div class="legend-bar">
+                <div class="legend-item">
+                    <div class="legend-dot red"></div>
+                    <span>虚证（&gt;中位数+⅓）</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot black"></div>
+                    <span>实证（&lt;中位数-⅓）</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-star">&#11088;</span>
+                    <span>虚实夹杂</span>
+                </div>
+            </div>
+
+            <div class="acupoint-section active" style="margin:0 8px 16px;">
+                <div class="section-card">
+                    <table class="acupoint-table">
+                        <thead>
+                            <tr class="table-header-top">
+                                <th colspan="2"></th>
+                                <th colspan="2">左手</th>
+                                <th class="col-divider" rowspan="2"></th>
+                                <th colspan="2"></th>
+                                <th colspan="2">左足</th>
+                            </tr>
+                            <tr>
+                                <th class="col-num">编号</th>
+                                <th class="col-name">穴位</th>
+                                <th class="col-value">左</th>
+                                <th class="col-value">右</th>
+                                <th class="col-num">编号</th>
+                                <th class="col-name">穴位</th>
+                                <th class="col-value">左</th>
+                                <th class="col-value">右</th>
+                            </tr>
+                        </thead>
+                        <tbody id="editTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="save-bar">
+                <button class="btn-secondary" onclick="goBack()">取消</button>
+                <button class="btn-save" onclick="saveRecord()">保存记录</button>
+            </div>
+        </div>
+
+        <div class="page" id="pageDetail">
+            <div class="detail-patient" id="detailPatient"></div>
+            <div class="chart-card" id="chartCard">
+                <div class="section-header">
+                    <div class="section-header-dot"></div>
+                    经络能量分布
+                </div>
+                <canvas id="radarChart"></canvas>
+            </div>
+            <div id="detailSections"></div>
+            <div class="analysis-section" id="analysisSection">
+                <div class="analysis-header">
+                    <span class="analysis-header-icon">🧠</span>
+                    数值智能分析 · 经络解读
+                </div>
+                <div class="analysis-body" id="analysisBody">
+                    <div class="analysis-empty">保存记录并查看详情后，系统将自动分析各穴位数值</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const BACK_SHU_HAND = [
+        { num: 3,  name: '肺俞' },
+        { num: 2,  name: '风门' },
+        { num: 16, name: '大肠俞' },
+        { num: 6,  name: '督俞' },
+        { num: 4,  name: '心包俞' },
+        { num: 7,  name: '膈俞' },
+        { num: 17, name: '关元俞' },
+        { num: 13, name: '三焦俞' },
+        { num: 5,  name: '心俞' },
+        { num: 18, name: '小肠俞' },
+    ];
+
+    const HAND_MERIDIANS = [
+        { num: '手太阴', name: '太渊' },
+        { num: '手阳明', name: '合谷' },
+        { num: '手少阴', name: '神门' },
+        { num: '手太阳', name: '腕骨' },
+        { num: '手厥阴', name: '大陵' },
+        { num: '手少阳', name: '阳池' },
+        { num: '任脉',   name: '列缺' },
+        { num: '督脉',   name: '后溪' },
+        { num: '阴维',   name: '内关' },
+        { num: '阳维',   name: '外关' },
+    ];
+
+    const FOOT_MERIDIANS = [
+        { num: '足阳明', name: '冲阳' },
+        { num: '足太阴', name: '太白' },
+        { num: '足太阳', name: '京骨' },
+        { num: '足少阴', name: '太溪' },
+        { num: '足少阳', name: '丘墟' },
+        { num: '足厥阴', name: '太冲' },
+        { num: '冲脉',   name: '公孙' },
+        { num: '阳跷',   name: '申脉' },
+        { num: '阴跷',   name: '照海' },
+        { num: '带脉',   name: '足临泣' },
+    ];
+
+    const BACK_SHU_FOOT = [
+        { num: 11, name: '脾俞' },
+        { num: 9,  name: '肝俞' },
+        { num: 15, name: '气海俞' },
+        { num: 12, name: '胃俞' },
+        { num: 20, name: '中膂俞' },
+        { num: 8,  name: '胰俞' },
+        { num: 21, name: '白环俞' },
+        { num: 10, name: '胆俞' },
+        { num: 14, name: '肾俞' },
+        { num: 19, name: '膀胱俞' },
+    ];
+
+    const ALL_SECTIONS = [
+        { key: 'backShuHand', data: BACK_SHU_HAND },
+        { key: 'handMeridians', data: HAND_MERIDIANS },
+        { key: 'footMeridians', data: FOOT_MERIDIANS },
+        { key: 'backShuFoot', data: BACK_SHU_FOOT },
+    ];
+
+    const PAIRED_SECTIONS = [
+        [0, 3],
+        [1, 2],
+    ];
+
+    let currentPage = 'list';
+    let editingRecord = null;
+    let currentRecord = {
+        id: null,
+        patientName: '',
+        patientDate: '',
+        backShuHand: BACK_SHU_HAND.map(p => ({ ...p, left: '', right: '' })),
+        handMeridians: HAND_MERIDIANS.map(p => ({ ...p, left: '', right: '' })),
+        backShuFoot: BACK_SHU_FOOT.map(p => ({ ...p, left: '', right: '' })),
+        footMeridians: FOOT_MERIDIANS.map(p => ({ ...p, left: '', right: '' })),
+    };
+
+    let selectMode = false;
+    let selectedIds = new Set();
+
+    const DB_NAME = 'JingLuoApp';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'records';
+
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    store.createIndex('patientName', 'patientName', { unique: false });
+                    store.createIndex('patientDate', 'patientDate', { unique: false });
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function getAllRecords() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function getRecord(id) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.get(id);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function putRecord(record) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.put(record);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function deleteRecord(id) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.delete(id);
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    function calcMedian(values) {
+        const nums = values.filter(v => v !== '' && v !== null && v !== undefined && !isNaN(v)).map(Number).sort((a, b) => a - b);
+        if (nums.length === 0) return null;
+        const mid = Math.floor(nums.length / 2);
+        return nums.length % 2 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
+    }
+
+    function getMedianForSection(sectionKey) {
+        const points = currentRecord[sectionKey];
+        if (!points) return null;
+        const allValues = [];
+        points.forEach(p => {
+            if (p.left !== '' && p.left !== null && p.left !== undefined) {
+                const n = Number(p.left);
+                if (!isNaN(n)) allValues.push(n);
+            }
+            if (p.right !== '' && p.right !== null && p.right !== undefined) {
+                const n = Number(p.right);
+                if (!isNaN(n)) allValues.push(n);
+            }
+        });
+        return calcMedian(allValues);
+    }
+
+    function getMedianJudgment(median) {
+        if (median === null) return { label: '未填写', cls: '' };
+        if (median >= 5 && median <= 10) return { label: '正常', cls: 'label-normal' };
+        if (median > 10) return { label: '偏虚', cls: 'label-xu' };
+        return { label: '偏实', cls: 'label-shi' };
+    }
+
+    function buildInputCell(secIdx, ptIdx, side, value, markClass, hasStar) {
+        return `
+            <div class="value-cell">
+                <input type="number" class="value-input ${markClass}" 
+                       value="${value}" 
+                       data-section="${secIdx}" data-point="${ptIdx}" data-side="${side}"
+                       oninput="onValueInput(this)"
+                       inputmode="decimal">
+                ${hasStar ? '<span class="star-mark">⭐</span>' : ''}
+            </div>`;
+    }
+
+    function calcMarkAndStar(val, median, pairVal) {
+        let cls = '';
+        let star = false;
+        const v = val !== '' ? Number(val) : null;
+        const pv = pairVal !== '' ? Number(pairVal) : null;
+
+        if (median !== null && median > 0 && v !== null) {
+            const third = median / 3;
+            if (v > median + third) cls = 'mark-xu';
+            else if (v < median - third) cls = 'mark-shi';
+        }
+
+        if (v !== null && pv !== null && v > 0 && pv > 0) {
+            const maxV = Math.max(v, pv);
+            const minV = Math.min(v, pv);
+            if (maxV >= minV * 2) {
+                star = true;
+                // 左右相差一倍及以上时，较大值也要被圈出
+                if (v === maxV && !cls) {
+                    cls = (median !== null && v >= median) ? 'mark-xu' : 'mark-shi';
+                }
+            }
+        }
+
+        return { cls, star };
+    }
+
+    function renderEditTable() {
+        const tbody = document.getElementById('editTableBody');
+        let html = '';
+
+        PAIRED_SECTIONS.forEach(pair => {
+            const leftSecIdx = pair[0];
+            const rightSecIdx = pair[1];
+            const leftSec = ALL_SECTIONS[leftSecIdx];
+            const rightSec = ALL_SECTIONS[rightSecIdx];
+            const leftPoints = currentRecord[leftSec.key];
+            const rightPoints = currentRecord[rightSec.key];
+            const leftMedian = getMedianForSection(leftSec.key);
+            const rightMedian = getMedianForSection(rightSec.key);
+            const leftJudgment = getMedianJudgment(leftMedian);
+            const rightJudgment = getMedianJudgment(rightMedian);
+
+            for (let i = 0; i < 10; i++) {
+                const lp = leftPoints[i];
+                const rp = rightPoints[i];
+
+                const leftL = calcMarkAndStar(lp.left, leftMedian, lp.right);
+                const leftR = calcMarkAndStar(lp.right, leftMedian, lp.left);
+                const rightL = calcMarkAndStar(rp.left, rightMedian, rp.right);
+                const rightR = calcMarkAndStar(rp.right, rightMedian, rp.left);
+
+                html += `<tr>
+                    <td class="col-num">${lp.num}</td>
+                    <td class="col-name">${lp.name}</td>
+                    <td class="col-value">${buildInputCell(leftSecIdx, i, 'left', lp.left, leftL.cls, leftL.star)}</td>
+                    <td class="col-value">${buildInputCell(leftSecIdx, i, 'right', lp.right, leftR.cls, leftR.star)}</td>
+                    <td class="col-divider"></td>
+                    <td class="col-num">${rp.num}</td>
+                    <td class="col-name">${rp.name}</td>
+                    <td class="col-value">${buildInputCell(rightSecIdx, i, 'left', rp.left, rightL.cls, rightL.star)}</td>
+                    <td class="col-value">${buildInputCell(rightSecIdx, i, 'right', rp.right, rightR.cls, rightR.star)}</td>
+                </tr>`;
+            }
+
+            html += `<tr class="median-row">
+                <td colspan="2" style="text-align:right;">中位数</td>
+                <td class="col-value" colspan="2">
+                    <span class="median-value">${leftMedian !== null ? leftMedian.toFixed(1) : '—'}</span>
+                    ${leftJudgment.label ? `<span class="median-label ${leftJudgment.cls}">${leftJudgment.label}</span>` : ''}
+                </td>
+                <td class="col-divider"></td>
+                <td colspan="2" style="text-align:right;">中位数</td>
+                <td class="col-value" colspan="2">
+                    <span class="median-value">${rightMedian !== null ? rightMedian.toFixed(1) : '—'}</span>
+                    ${rightJudgment.label ? `<span class="median-label ${rightJudgment.cls}">${rightJudgment.label}</span>` : ''}
+                </td>
+            </tr>`;
+        });
+
+        tbody.innerHTML = html;
+    }
+
+    function onValueInput(el) {
+        const secIdx = parseInt(el.dataset.section);
+        const ptIdx = parseInt(el.dataset.point);
+        const side = el.dataset.side;
+        const sectionKey = ALL_SECTIONS[secIdx].key;
+        
+        currentRecord[sectionKey][ptIdx][side] = el.value;
+        updateMarks();
+    }
+
+    function updateMarks() {
+        const tbody = document.getElementById('editTableBody');
+        if (!tbody) return;
+
+        const medians = ALL_SECTIONS.map(sec => getMedianForSection(sec.key));
+        const judgments = medians.map(m => getMedianJudgment(m));
+
+        const medianRows = tbody.querySelectorAll('.median-row');
+        medianRows.forEach((row, rowIdx) => {
+            const pair = PAIRED_SECTIONS[rowIdx];
+            if (!pair) return;
+
+            const leftMedian = medians[pair[0]];
+            const leftJudgment = judgments[pair[0]];
+            const leftValueSpan = row.querySelectorAll('.median-value')[0];
+            const leftLabelSpan = row.querySelectorAll('.median-label')[0];
+            if (leftValueSpan) leftValueSpan.textContent = leftMedian !== null ? leftMedian.toFixed(1) : '—';
+            if (leftLabelSpan) {
+                leftLabelSpan.textContent = leftJudgment.label;
+                leftLabelSpan.className = 'median-label ' + leftJudgment.cls;
+            }
+
+            const rightMedian = medians[pair[1]];
+            const rightJudgment = judgments[pair[1]];
+            const rightValueSpan = row.querySelectorAll('.median-value')[1];
+            const rightLabelSpan = row.querySelectorAll('.median-label')[1];
+            if (rightValueSpan) rightValueSpan.textContent = rightMedian !== null ? rightMedian.toFixed(1) : '—';
+            if (rightLabelSpan) {
+                rightLabelSpan.textContent = rightJudgment.label;
+                rightLabelSpan.className = 'median-label ' + rightJudgment.cls;
+            }
+        });
+
+        const inputs = tbody.querySelectorAll('input[data-section]');
+        inputs.forEach(input => {
+            const secIdx = parseInt(input.dataset.section);
+            const ptIdx = parseInt(input.dataset.point);
+            const side = input.dataset.side;
+            const sectionKey = ALL_SECTIONS[secIdx].key;
+            const p = currentRecord[sectionKey][ptIdx];
+            const median = medians[secIdx];
+
+            const val = p[side] !== '' ? Number(p[side]) : null;
+            const pairSide = side === 'left' ? 'right' : 'left';
+            const pairVal = p[pairSide] !== '' ? Number(p[pairSide]) : null;
+
+            input.classList.remove('mark-xu', 'mark-shi');
+
+            if (median !== null && median > 0 && val !== null) {
+                const third = median / 3;
+                if (val > median + third) input.classList.add('mark-xu');
+                else if (val < median - third) input.classList.add('mark-shi');
+            }
+
+            const cell = input.parentElement;
+            const existingStar = cell.querySelector('.star-mark');
+            if (existingStar) existingStar.remove();
+
+            if (val !== null && pairVal !== null && val > 0 && pairVal > 0) {
+                const maxV = Math.max(val, pairVal);
+                const minV = Math.min(val, pairVal);
+                if (maxV >= minV * 2) {
+                    const star = document.createElement('span');
+                    star.className = 'star-mark';
+                    star.textContent = '⭐';
+                    cell.appendChild(star);
+                    // 左右相差一倍及以上时，较大值也要被圈出
+                    if (val === maxV && !input.classList.contains('mark-xu') && !input.classList.contains('mark-shi')) {
+                        input.classList.add((median !== null && val >= median) ? 'mark-xu' : 'mark-shi');
+                    }
+                }
+            }
+        });
+    }
+
+    async function renderList() {
+        const search = document.getElementById('searchInput').value.trim().toLowerCase();
+        let records = await getAllRecords();
+        
+        records.sort((a, b) => b.patientDate.localeCompare(a.patientDate));
+        
+        if (search) {
+            records = records.filter(r => r.patientName.toLowerCase().includes(search));
+        }
+
+        const container = document.getElementById('recordList');
+        
+        if (records.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-text">${search ? '未找到匹配记录' : '暂无记录'}</div>
+                    <div class="empty-state-sub">${search ? '尝试其他关键词' : '点击右下角按钮新建记录'}</div>
+                </div>`;
+            return;
+        }
+
+        let html = '';
+        records.forEach(r => {
+            const tags = [];
+            ALL_SECTIONS.forEach(sec => {
+                const median = calcMedianForRecord(r, sec.key);
+                if (median !== null) {
+                    if (median > 10) tags.push('虚');
+                    else if (median < 5) tags.push('实');
+                    else tags.push('平');
+                }
+            });
+
+            const uniqueTags = [...new Set(tags)];
+            let tagHtml = '';
+            uniqueTags.forEach(t => {
+                if (t === '平') tagHtml += '<span class="record-tag tag-normal">正常</span>';
+                else if (t === '虚') tagHtml += '<span class="record-tag tag-xu">偏虚</span>';
+                else if (t === '实') tagHtml += '<span class="record-tag tag-shi">偏实</span>';
+            });
+
+            let hasMix = false;
+            ALL_SECTIONS.forEach(sec => {
+                const points = r[sec.key];
+                if (points) {
+                    points.forEach(p => {
+                        const l = Number(p.left);
+                        const rv = Number(p.right);
+                        if (p.left !== '' && p.right !== '' && !isNaN(l) && !isNaN(rv) && l > 0 && rv > 0) {
+                            if (Math.max(l, rv) > Math.min(l, rv) * 2) hasMix = true;
+                        }
+                    });
+                }
+            });
+            if (hasMix) tagHtml += '<span class="record-tag tag-mix">虚实夹杂</span>';
+
+            const isSelected = selectedIds.has(r.id);
+            const checkboxHtml = selectMode ? `
+                <div class="record-checkbox ${isSelected ? 'checked' : ''}" onclick="event.stopPropagation(); toggleSelect('${r.id}')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </div>
+            ` : '';
+
+            const clickHandler = selectMode ? '' : `onclick="viewRecord('${r.id}')"`;
+            const deleteStyle = selectMode ? 'display:none' : '';
+
+            html += `
+                <div class="record-card" ${clickHandler}>
+                    ${checkboxHtml}
+                    <button class="record-delete" onclick="event.stopPropagation(); confirmDelete('${r.id}')" style="${deleteStyle}">✕</button>
+                    <div class="record-card-header">
+                        <div class="record-name">${r.patientName || '未命名'}</div>
+                        <div class="record-date">${r.patientDate || '—'}</div>
+                    </div>
+                    <div class="record-summary">${tagHtml}</div>
+                </div>`;
+        });
+
+        container.innerHTML = html;
+        updateBatchBar();
+    }
+
+    function calcMedianForRecord(record, sectionKey) {
+        const points = record[sectionKey];
+        if (!points) return null;
+        const allValues = [];
+        points.forEach(p => {
+            if (p.left !== '' && p.left !== null && p.left !== undefined) {
+                const n = Number(p.left);
+                if (!isNaN(n)) allValues.push(n);
+            }
+            if (p.right !== '' && p.right !== null && p.right !== undefined) {
+                const n = Number(p.right);
+                if (!isNaN(n)) allValues.push(n);
+            }
+        });
+        return calcMedian(allValues);
+    }
+
+    function toggleSelectMode() {
+        selectMode = !selectMode;
+        if (!selectMode) selectedIds.clear();
+        
+        const btnManage = document.getElementById('btnManage');
+        btnManage.textContent = selectMode ? '✓' : '⚙';
+        
+        const fab = document.getElementById('fabNew');
+        fab.style.display = selectMode ? 'none' : 'flex';
+        
+        renderList();
+    }
+
+    function toggleSelect(id) {
+        if (selectedIds.has(id)) {
+            selectedIds.delete(id);
+        } else {
+            selectedIds.add(id);
+        }
+        renderList();
+    }
+
+    async function toggleSelectAll() {
+        const records = await getAllRecords();
+        const search = document.getElementById('searchInput').value.trim().toLowerCase();
+        let filtered = records;
+        if (search) {
+            filtered = records.filter(r => r.patientName.toLowerCase().includes(search));
+        }
+        
+        const allSelected = filtered.length > 0 && filtered.every(r => selectedIds.has(r.id));
+        
+        if (allSelected) {
+            filtered.forEach(r => selectedIds.delete(r.id));
+        } else {
+            filtered.forEach(r => selectedIds.add(r.id));
+        }
+        renderList();
+    }
+
+    function updateBatchBar() {
+        const batchBar = document.getElementById('batchBar');
+        const batchCount = document.getElementById('batchCount');
+        const btnSelectAll = document.getElementById('btnSelectAll');
+        
+        if (selectMode) {
+            batchBar.classList.add('active');
+            batchCount.textContent = selectedIds.size;
+            
+            const records = document.querySelectorAll('.record-card');
+            const allSelected = records.length > 0 && Array.from(records).every(card => {
+                const cb = card.querySelector('.record-checkbox');
+                return cb && cb.classList.contains('checked');
+            });
+            btnSelectAll.textContent = allSelected ? '取消全选' : '全选';
+        } else {
+            batchBar.classList.remove('active');
+        }
+    }
+
+    function confirmBatchDelete() {
+        if (selectedIds.size === 0) {
+            showToast('请先选择记录');
+            return;
+        }
+        
+        const dialog = document.getElementById('dialog');
+        document.getElementById('dialogTitle').textContent = '确认删除';
+        document.getElementById('dialogMsg').textContent = `确定删除已选择的 ${selectedIds.size} 条记录？删除后无法恢复。`;
+        document.getElementById('dialogConfirm').onclick = async () => {
+            const ids = Array.from(selectedIds);
+            for (const id of ids) {
+                await deleteRecord(id);
+            }
+            selectedIds.clear();
+            closeDialog();
+            renderList();
+            showToast(`已删除 ${ids.length} 条记录`);
+        };
+        dialog.classList.add('show');
+    }
+
+    function showPage(page) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(`page${page.charAt(0).toUpperCase() + page.slice(1)}`).classList.add('active');
+        currentPage = page;
+
+        const btnBack = document.getElementById('btnBack');
+        const btnChart = document.getElementById('btnChart');
+        const btnManage = document.getElementById('btnManage');
+        const title = document.getElementById('headerTitle');
+        const subtitle = document.getElementById('headerSubtitle');
+
+        if (page === 'list') {
+            btnBack.classList.add('hidden');
+            btnChart.classList.add('hidden');
+            btnManage.classList.remove('hidden');
+            title.textContent = '经络穴位疗法';
+            subtitle.textContent = '经络能量检测记录';
+            if (selectMode) toggleSelectMode();
+        } else if (page === 'edit') {
+            btnBack.classList.remove('hidden');
+            btnChart.classList.add('hidden');
+            btnManage.classList.add('hidden');
+            title.textContent = editingRecord ? '编辑记录' : '新建记录';
+            subtitle.textContent = '请填入穴位检测数值';
+        } else if (page === 'detail') {
+            btnBack.classList.remove('hidden');
+            btnChart.classList.remove('hidden');
+            btnManage.classList.add('hidden');
+            title.textContent = '诊断分析';
+            subtitle.textContent = '经络能量分析报告';
+        }
+    }
+
+    function goBack() {
+        if (currentPage === 'edit' || currentPage === 'detail') {
+            showPage('list');
+            renderList();
+        }
+    }
+
+    function newRecord() {
+        editingRecord = null;
+        currentRecord = {
+            id: Date.now().toString(),
+            patientName: '',
+            patientDate: new Date().toISOString().split('T')[0],
+            backShuHand: BACK_SHU_HAND.map(p => ({ ...p, left: '', right: '' })),
+            handMeridians: HAND_MERIDIANS.map(p => ({ ...p, left: '', right: '' })),
+            backShuFoot: BACK_SHU_FOOT.map(p => ({ ...p, left: '', right: '' })),
+            footMeridians: FOOT_MERIDIANS.map(p => ({ ...p, left: '', right: '' })),
+        };
+        
+        document.getElementById('patientName').value = currentRecord.patientName;
+        document.getElementById('patientDate').value = currentRecord.patientDate;
+        
+        renderEditTable();
+        showPage('edit');
+    }
+
+    async function viewRecord(id) {
+        const record = await getRecord(id);
+        if (!record) return;
+        
+        currentRecord = record;
+        editingRecord = id;
+        
+        showPage('detail');
+        renderDetailPage();
+    }
+
+    async function saveRecord() {
+        currentRecord.patientName = document.getElementById('patientName').value.trim();
+        currentRecord.patientDate = document.getElementById('patientDate').value;
+        
+        if (!currentRecord.patientName) {
+            showToast('请输入患者姓名');
+            return;
+        }
+
+        await putRecord(currentRecord);
+        showToast('保存成功 ✓');
+        editingRecord = currentRecord.id;
+        
+        setTimeout(() => {
+            showPage('detail');
+            renderDetailPage();
+        }, 600);
+    }
+
+    function confirmDelete(id) {
+        const dialog = document.getElementById('dialog');
+        document.getElementById('dialogTitle').textContent = '确认删除';
+        document.getElementById('dialogMsg').textContent = '删除后无法恢复，确定要删除这条记录吗？';
+        document.getElementById('dialogConfirm').onclick = async () => {
+            await deleteRecord(id);
+            closeDialog();
+            renderList();
+            showToast('已删除');
+        };
+        dialog.classList.add('show');
+    }
+
+    function closeDialog() {
+        document.getElementById('dialog').classList.remove('show');
+    }
+
+    function renderDetailPage() {
+        const r = currentRecord;
+        
+        const tags = [];
+        let hasMix = false;
+        ALL_SECTIONS.forEach(sec => {
+            const median = calcMedianForRecord(r, sec.key);
+            if (median !== null) {
+                if (median > 10) tags.push({ label: '偏虚', cls: 'tag-xu' });
+                else if (median < 5) tags.push({ label: '偏实', cls: 'tag-shi' });
+                else tags.push({ label: '正常', cls: 'tag-normal' });
+            }
+        });
+
+        ALL_SECTIONS.forEach(sec => {
+            const points = r[sec.key];
+            if (points) {
+                points.forEach(p => {
+                    const l = Number(p.left);
+                    const rv = Number(p.right);
+                    if (p.left !== '' && p.right !== '' && !isNaN(l) && !isNaN(rv) && l > 0 && rv > 0) {
+                        if (Math.max(l, rv) > Math.min(l, rv) * 2) hasMix = true;
+                    }
+                });
+            }
+        });
+
+        if (hasMix) tags.push({ label: '虚实夹杂', cls: 'tag-mix' });
+
+        let tagHtml = tags.map(t => `<span class="record-tag ${t.cls}">${t.label}</span>`).join(' ');
+
+        document.getElementById('detailPatient').innerHTML = `
+            <div class="detail-patient-name">${r.patientName || '未命名'}</div>
+            <div class="detail-patient-date">${r.patientDate || '—'}</div>
+            <div class="detail-overview">${tagHtml}</div>
+        `;
+
+        let rowsHtml = '';
+
+        PAIRED_SECTIONS.forEach(pair => {
+            const leftSecIdx = pair[0];
+            const rightSecIdx = pair[1];
+            const leftSec = ALL_SECTIONS[leftSecIdx];
+            const rightSec = ALL_SECTIONS[rightSecIdx];
+            const leftPoints = r[leftSec.key];
+            const rightPoints = r[rightSec.key];
+            const leftMedian = calcMedianForRecord(r, leftSec.key);
+            const rightMedian = calcMedianForRecord(r, rightSec.key);
+            const leftJudgment = getMedianJudgment(leftMedian);
+            const rightJudgment = getMedianJudgment(rightMedian);
+
+            for (let i = 0; i < 10; i++) {
+                const lp = leftPoints[i];
+                const rp = rightPoints[i];
+
+                const leftL = calcMarkAndStar(lp.left, leftMedian, lp.right);
+                const leftR = calcMarkAndStar(lp.right, leftMedian, lp.left);
+                const rightL = calcMarkAndStar(rp.left, rightMedian, rp.right);
+                const rightR = calcMarkAndStar(rp.right, rightMedian, rp.left);
+
+                const buildDisplay = (val, mark, star) => {
+                    if (val === '' || val === null || val === undefined) return '—';
+                    const v = Number(val);
+                    const borderStyle = mark === 'mark-xu' ? 'border:2px solid var(--red);background:rgba(211,47,47,0.05);' : mark === 'mark-shi' ? 'border:2px solid var(--black-mark);background:rgba(33,33,33,0.05);' : '';
+                    return `<span style="display:inline-block;padding:2px 6px;border-radius:50%;${borderStyle}">${v}</span>${star ? ' <span style="color:var(--gold)">⭐</span>' : ''}`;
+                };
+
+                rowsHtml += `<tr>
+                    <td class="col-num">${lp.num}</td>
+                    <td class="col-name">${lp.name}</td>
+                    <td class="col-value">${buildDisplay(lp.left, leftL.cls, leftL.star)}</td>
+                    <td class="col-value">${buildDisplay(lp.right, leftR.cls, leftR.star)}</td>
+                    <td class="col-divider"></td>
+                    <td class="col-num">${rp.num}</td>
+                    <td class="col-name">${rp.name}</td>
+                    <td class="col-value">${buildDisplay(rp.left, rightL.cls, rightL.star)}</td>
+                    <td class="col-value">${buildDisplay(rp.right, rightR.cls, rightR.star)}</td>
+                </tr>`;
+            }
+
+            rowsHtml += `<tr class="median-row">
+                <td colspan="2" style="text-align:right;">中位数</td>
+                <td class="col-value" colspan="2">
+                    <span class="median-value">${leftMedian !== null ? leftMedian.toFixed(1) : '—'}</span>
+                    ${leftJudgment.label ? `<span class="median-label ${leftJudgment.cls}">${leftJudgment.label}</span>` : ''}
+                </td>
+                <td class="col-divider"></td>
+                <td colspan="2" style="text-align:right;">中位数</td>
+                <td class="col-value" colspan="2">
+                    <span class="median-value">${rightMedian !== null ? rightMedian.toFixed(1) : '—'}</span>
+                    ${rightJudgment.label ? `<span class="median-label ${rightJudgment.cls}">${rightJudgment.label}</span>` : ''}
+                </td>
+            </tr>`;
+        });
+
+        const sectionsHtml = `
+            <div class="acupoint-section active" style="margin:0 8px 16px;">
+                <div class="section-card">
+                    <table class="acupoint-table">
+                        <thead>
+                            <tr class="table-header-top">
+                                <th colspan="2"></th>
+                                <th colspan="2">左手</th>
+                                <th class="col-divider" rowspan="2"></th>
+                                <th colspan="2"></th>
+                                <th colspan="2">左足</th>
+                            </tr>
+                            <tr>
+                                <th class="col-num">编号</th>
+                                <th class="col-name">穴位</th>
+                                <th class="col-value">左</th>
+                                <th class="col-value">右</th>
+                                <th class="col-num">编号</th>
+                                <th class="col-name">穴位</th>
+                                <th class="col-value">左</th>
+                                <th class="col-value">右</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            </div>
+            <div style="padding:0 16px 16px; display:flex; gap:12px;">
+                <button class="btn-secondary" style="flex:1;" onclick="editCurrentRecord()">✏️ 编辑</button>
+                <button class="btn-save" style="flex:1;" onclick="exportAsImage()">📷 分享</button>
+            </div>`;
+
+        document.getElementById('detailSections').innerHTML = sectionsHtml;
+        
+        drawRadarChart();
+        renderAnalysis();
+    }
+
+    async function editCurrentRecord() {
+        document.getElementById('patientName').value = currentRecord.patientName;
+        document.getElementById('patientDate').value = currentRecord.patientDate;
+        renderEditTable();
+        showPage('edit');
+    }
+
+    function drawRadarChart() {
+        const canvas = document.getElementById('radarChart');
+        const ctx = canvas.getContext('2d');
+        
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        
+        const W = rect.width;
+        const H = rect.height;
+        const cx = W / 2;
+        const cy = H / 2;
+        const R = Math.min(W, H) / 2 - 30;
+
+        const allMeridians = [...currentRecord.handMeridians, ...currentRecord.footMeridians];
+        const n = allMeridians.length;
+        if (n === 0) return;
+
+        const leftVals = [];
+        const rightVals = [];
+        allMeridians.forEach(p => {
+            const l = p.left !== '' ? Number(p.left) : 0;
+            const r = p.right !== '' ? Number(p.right) : 0;
+            leftVals.push(l);
+            rightVals.push(r);
+        });
+
+        const maxVal = Math.max(...leftVals, ...rightVals, 10);
+        const scale = R / maxVal;
+
+        ctx.clearRect(0, 0, W, H);
+
+        for (let ring = 1; ring <= 4; ring++) {
+            const r = (R / 4) * ring;
+            ctx.beginPath();
+            for (let i = 0; i <= n; i++) {
+                const angle = (Math.PI * 2 / n) * i - Math.PI / 2;
+                const x = cx + r * Math.cos(angle);
+                const y = cy + r * Math.sin(angle);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = '#E8DDD0';
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+        }
+
+        for (let i = 0; i < n; i++) {
+            const angle = (Math.PI * 2 / n) * i - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + R * Math.cos(angle), cy + R * Math.sin(angle));
+            ctx.strokeStyle = '#E8DDD0';
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+        }
+
+        ctx.beginPath();
+        leftVals.forEach((v, i) => {
+            const angle = (Math.PI * 2 / n) * i - Math.PI / 2;
+            const r = v * scale;
+            const x = cx + r * Math.cos(angle);
+            const y = cy + r * Math.sin(angle);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(181, 69, 58, 0.15)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(181, 69, 58, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        rightVals.forEach((v, i) => {
+            const angle = (Math.PI * 2 / n) * i - Math.PI / 2;
+            const r = v * scale;
+            const x = cx + r * Math.cos(angle);
+            const y = cy + r * Math.sin(angle);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(33, 150, 243, 0.15)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(33, 150, 243, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const labels = allMeridians.map(p => p.name);
+        ctx.fillStyle = '#5C4033';
+        ctx.font = '9px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        labels.forEach((label, i) => {
+            const angle = (Math.PI * 2 / n) * i - Math.PI / 2;
+            const r = R + 18;
+            const x = cx + r * Math.cos(angle);
+            const y = cy + r * Math.sin(angle);
+            ctx.fillText(label, x, y);
+        });
+
+        ctx.fillStyle = 'rgba(181, 69, 58, 0.8)';
+        ctx.fillRect(10, H - 20, 12, 12);
+        ctx.fillStyle = '#5C4033';
+        ctx.font = '10px -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('左', 26, H - 14);
+
+        ctx.fillStyle = 'rgba(33, 150, 243, 0.8)';
+        ctx.fillRect(50, H - 20, 12, 12);
+        ctx.fillStyle = '#5C4033';
+        ctx.fillText('右', 66, H - 14);
+    }
+
+    function toggleChart() {
+        const chart = document.getElementById('chartCard');
+        chart.classList.toggle('hidden');
+    }
+
+    function exportAsImage() {
+        showToast('长按屏幕可截图分享');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ===== 俞云经络测治解读表数据 =====
+    const JING_LUO_JIEDA = {
+        // 手井穴（对应 backShuHand，椎体位置 = num 列）
+        // key 格式：穴位编号（检查位置）
+        // 手井1 = 少商，椎体3，肺俞，肺经
+        '手井1': {
+            label: '手井1(少商)', pos: 3, organ: '肺俞', meridian: '肺经、肺脏',
+            meridianInfo: '1.与以下部位相关：肺、气管、鼻、皮肤、汗毛；2.与感冒、上呼吸道感染、咳嗽、气喘、哮喘、肺气肿等有关；3.属金，情绪为悲，白色；4.手太阴肺经主要行走于上肢内侧前缘。',
+            xu: '经常流涕、皮肤、汗毛干燥无光泽、皮肤易出风团等；畏寒、气短；常见于长期慢性肺病、哮喘患者、慢性咳嗽，容易感冒（上呼吸道感染）者；情绪低落，易哭；面色白。',
+            shi: '胸口憋闷，喉咙痛，有白色或黄色痰，流鼻涕；头痛发热；常见于感冒、咳嗽急性期，急性上呼吸道感染，哮喘发作期等；上肢内侧前缘刺痛、压痛等。'
+        },
+        '手井2': {
+            label: '手井2', pos: 2, organ: '风门', meridian: '手阳明大肠经',
+            meridianInfo: '1.与肺相表里，属金；2.与以下部位相关：肛门、大肠、结肠；3.与便秘、腹泻、痔疮等有关；4.手阳明大肠经主要行走于上肢外侧前缘。',
+            xu: '大便溏、腹泻，面部痤疮，皮肤干燥、皮肤易出风团等，慢性咳嗽、鼻炎患者，容易感冒（上呼吸道感染）者。',
+            shi: '大便秘结或便次减少，牙痛，咽喉肿痛，肠燥便秘，上肢外侧前缘疼痛等急性期症状。'
+        },
+        '手井3': {
+            label: '手井3(商阳)', pos: 16, organ: '大肠俞', meridian: '大肠经、大肠腑',
+            meridianInfo: '1.与肠相表里，属金；2.与以下部位相关：肛门、大肠、结肠；3.与便秘、腹泻、痔疮等有关；4.手阳明大肠经主要行走于上肢外侧前缘。',
+            xu: '慢性腹泻或大便无力、大便干燥，皮肤异常（出疹，瘙痒），下腹部隐痛。',
+            shi: '大便热结，下腹部胀痛、刺痛，痔疮、急性腹泻，肛门痛，便臭，下血，下牙龈肿痛。上肢外侧前缘疼痛，网球肘，腱鞘炎等。'
+        },
+        '手井4': {
+            label: '手井4', pos: 6, organ: '督俞', meridian: '督脉',
+            meridianInfo: '1.督脉为阳脉之海，通督全身阳经和阳气，经过脊柱中线上头顶，内络肾。2.与生殖系统、脊柱、头部等疾病相关。',
+            xu: '易头昏头重，眩晕，健忘，耳鸣耳聋，畏寒；阳痿，精冷，清泻，遗精遗尿，腰脊酸软；女子少腹坠胀冷痛，宫寒不孕。',
+            shi: '角弓反张，项背强直；头痛，癫痫，抽搐，牙关紧闭，甚则神志昏迷、发热；脊柱正中线压痛。'
+        },
+        '手井5': {
+            label: '手井5(中冲)', pos: 4, organ: '心包俞', meridian: '心包经、心包脏',
+            meridianInfo: '1.心包代心受邪，作用相当于心。五行属火，色红；2.与心脏病、胃病、失眠、心悸、健忘等疾病有关；3.手厥阴心包经行于上肢内侧中间，穿过手心；4.膈俞为血会，治一切与血有关的疾病如血虚，血瘀、出血等。',
+            xu: '面色苍白，唇色发白，失眠多梦，心悸，稍事运动则心跳异常快速，则症见健忘、眩晕；血症见各种出血、血虚等。',
+            shi: '见急性阻塞性心血管病变，心包发炎，胸部刺痛或胀痛，胃痛，掌心发热，眼睛发红，情绪容易激动。血症见血瘀、紫斑等。'
+        },
+        '手井6': {
+            label: '手井6', pos: 7, organ: '膈俞', meridian: '三焦经',
+            meridianInfo: '1.膈俞为血会，治一切与血有关的疾病；2.三焦经行走于上肢外侧中间，与三焦脏腑功能相关。',
+            xu: '面色萎黄、唇色淡白、头晕眼花、乏力、月经量少色淡、皮肤干燥、指甲不华、心悸失眠等血虚症状。',
+            shi: '血热妄行、皮肤瘙痒、荨麻疹、皮疹、口唇干裂、大便干结、小便黄赤等血实热症。'
+        },
+        '手井7': {
+            label: '手井7(关冲)', pos: 17, organ: '关元俞', meridian: '三焦经',
+            meridianInfo: '1.关元为元气之所，主元阳；2.与生殖系统、小腹、虚劳虚寒等病有关。',
+            xu: '症见少腹寒冷、冷痛、虚劳、性功能障碍、阳痿、遗精、早泄、无力、眩晕、尿频、遗尿、低血压、神经衰弱等。',
+            shi: '少腹部郁热、湿热、血瘀、炎症，症见带下、痛经、肠炎、盆腔炎、肾炎、膀胱炎、前列腺炎等。'
+        },
+        '手井8': {
+            label: '手井8(少冲)', pos: 13, organ: '三焦俞', meridian: '三焦经、三焦腑',
+            meridianInfo: '1.三焦为相火之用，分布命门元气，为元气与水液运行的通道；三焦又为上中下三焦部位总称。2.手少阳三焦经行于手外侧中间，经肩部到头侧部耳部之间，从耳后至耳内。3.与耳、目、水分代谢等疾病有关。',
+            xu: '听觉迟钝，偏头隐痛，常发冷，畏寒，上肢无力，精神与体力减退，容易倦怠；遗尿。',
+            shi: '偏头痛，肩膀及手臂外侧痛，耳鸣或耳痛；水肿，小便不利。'
+        },
+        '手井9': {
+            label: '手井9(少冲)', pos: 5, organ: '心俞',             meridian: '心经、心脏',
+            meridianInfo: '1.心五行属火，色红，藏神，主血脉，主汗，志喜；2.与心脏病、失眠、心悸、健忘、神智等有关。3.手少阴心经行于上肢内侧后缘；',
+            xu: '面色苍白无华，心悸怔忡，胸闷气短，活动后加重，晕眩，多梦，健忘。',
+            shi: '稍加工，即感觉疲倦，四肢沉重，胸口郁闷疼痛，放射至肩背部，脸部及皮肤泛红，容易激动；口舌生疮，神昏谵语，心烦失眠。'
+        },
+        '手井10': {
+            label: '手井10(少泽)', pos: 18, organ: '小肠俞',             meridian: '小肠经、小肠腑',
+            meridianInfo: '1.小肠与心相表里，主受盛和化物，泌别清浊；2.手太阳小肠经行于手外侧后缘，经肩部到头部。3.与消化吸收等疾病有关。',
+            xu: '腹泻，肠鸣，少腹隐痛，喜按。',
+            shi: '少腹部胀气疼痛、便秘、肠梗阻、口舌生疮、发热。'
+        },
+        // 足井穴（对应 backShuFoot）
+        '足井1': {
+            label: '足井1(隐白)', pos: 11, organ: '脾俞', meridian: '脾经、脾脏',
+            meridianInfo: '1.脾为后天之本，五行属土，色黄，主运化、升清、统摄血液。主思；2.与口、舌、四肢肌肉、女子经血等有关；3.足太阴脾经行于胸腹部、下肢内侧前缘。',
+            xu: '腹胀纳少，食后尤甚，便溏肢倦，食少懒言，面色萎黄，消化吸收的功能不佳，四肢消瘦，浮肿；腹泻；出血量多，以及妇女月经过多、崩漏等；内脏下垂。',
+            shi: '脘腹胀痛，或嗳气频频，肛门重坠，腹痛，排气次数增多，身重，头昏昏欲睡，嗜睡，口腻，唾液多。'
+        },
+        '足井2': {
+            label: '足井2(大敦)', pos: 9, organ: '肝俞', meridian: '肝经、肝脏',
+            meridianInfo: '1.肝五行属木，色青，主疏泄和藏血，志为怒，易生风；2.与目、筋、指甲、胁部等部位有关；3.足厥阴肝经行于下肢内侧中间。',
+            xu: '视力衰退，容易流泪，肝血泛青，久站则容易感觉头晕，郁郁寡欢，性情抑郁，沉默寡言，喜怒无常。两目干涩昏花或为夜盲；筋脉拘急，肢体麻木，筋甲不利；月经量少，甚至闭经。经前多梦，面目无华，爪甲不荣，夜寐多梦。',
+            shi: '情绪冲动，易怒且焦躁不安。胸胁（瘀血）或梅核气（痰），腹胀（水饮），口苦。纳食不化，甚至出现黄疸。月经不调，睾丸胀痛；肝内风动抽搐震颤；肝火炽盛则头胀痛昏眩。'
+        },
+        '足井3': {
+            label: '足井3(厉兑)', pos: 15, organ: '气海俞', meridian: '胃经',
+            meridianInfo: '1.气海是人体元气开发和汇聚的地方，可调整全身的气；2.主与气相关的疾病、生殖系统疾病、下腹部部位等疾病。',
+            xu: '食欲不振，餐后腹胀，腹泻，呃逆，肠鸣，呕吐，呃逆，目视不明。',
+            shi: '口渴喜饮，脘腹胀闷或疼痛，大便燥结，或便次增多，食量大增，压按有疼痛感，前额疼痛或牙痛。'
+        },
+        '足井4': {
+            label: '足井4', pos: 12, organ: '胃俞', meridian: '胃经、胃腑',
+            meridianInfo: '1.胃和脾相表里，有收纳和腐熟水谷的作用，主通降，以降为和。2.胃经起于目下经胸部到大腿外侧前缘。3.与眼、上牙、鼻、腹、下肢等部位有关。',
+            xu: '胃脘畏寒，下焦寒湿。症见月经不调、赤白带，腰膝酸软，遗精等。',
+            shi: '气血阻滞，湿热、腑实、血瘀，结石，少腹炎症。症见腹痛、下腹部病，便秘、腹胀。'
+        },
+        '足井5': {
+            label: '足井5(至阴)', pos: 20, organ: '中膂俞', meridian: '膀胱经',
+            meridianInfo: '1.膀胱经为人体最长的经络，与肾相表里；2.主全身阳气，与项背腰脊相关；3.足太阳膀胱经主行走于背腰部两侧及下肢外后侧。',
+            xu: '腰背冷痛酸软、小便频数清长、遗尿、畏寒肢冷、面色晦暗、头痛项强、耳鸣耳聋、腿脚无力等。',
+            shi: '腰脊强痛、急性腰痛、膀胱炎、尿频尿急尿痛、头痛目痛、高热无汗、下肢后侧疼痛等实症。'
+        },
+        '足井6': {
+            label: '足井6(涌泉)', pos: 8, organ: '胰俞', meridian: '胰腺/肾经',
+            meridianInfo: '1.与胰腺功能及肾气相关；2.主水液代谢及内分泌相关功能；3.胰俞为经外奇穴，主要治疗消渴（糖尿病）及胰腺相关疾病。',
+            xu: '血糖代谢异常（偏低倾向）、消化酶不足、腹泻、食欲减退、容易疲劳、身体消瘦、肢冷等。',
+            shi: '血糖偏高、上腹部疼痛、胰腺炎、消谷善饥、口渴引饮、尿多、腹痛腹胀等。'
+        },
+        '足井7': {
+            label: '足井7(大敦)', pos: 21, organ: '白环俞', meridian: '肝经',
+            meridianInfo: '1.白环俞主要与生殖泌尿系统相关；2.与腰部、骶尾部疾病有关；3.主治遗尿、带下、月经不调、腰骶疼痛等。',
+            xu: '遗尿、遗精、带下清稀、骶尾部冷痛酸软、月经不调、性功能减退、腰腿无力等虚寒症。',
+            shi: '骶尾部急性疼痛、腰背强痛、带下黄稠、急性盆腔炎、尿道炎、骶尾部骨折等实症。'
+        },
+        '足井8': {
+            label: '足井8(足窍阴)', pos: 10, organ: '胆俞',             meridian: '胆经、胆腑',
+            meridianInfo: '1.胆与肝相表里，主决断；2.与油腻食物消化、胆汁分泌相关；3.足少阳胆经主行走于下肢外侧，与侧头、耳、目有关。',
+            xu: '消化油腻食物能力下降，食后腹胀，大便溏烂，口苦，目眩，缺乏决断力，情志消沉，胆怯易惊等。',
+            shi: '急性胆囊炎、胆绞痛、口苦咽干、目赤肿痛、侧头剧痛、胁肋胀痛、黄疸、小便黄赤等实热症。'
+        },
+        '足井9': {
+            label: '足井9(涌泉)', pos: 14, organ: '肾俞',             meridian: '肾经、肾脏',
+            meridianInfo: '1.肾为先天之本，主藏精、主水、主骨；2.与生殖、骨骼、耳、发有关；3.足少阴肾经主行走于下肢内侧后缘，上至胸腹。',
+            xu: '腰膝酸软、耳鸣耳聋、健忘、脱发、牙齿松动、遗精阳痿、月经不调、闭经、夜尿频多、骨质疏松、畏寒肢冷等。',
+            shi: '肾炎水肿、高血压、腰部剧痛、小便不利或尿血、骨痛，肾结石（急性发作），腰脊强痛等实症。'
+        },
+        '足井10': {
+            label: '足井10(至阴)', pos: 19, organ: '膀胱俞',             meridian: '膀胱经、膀胱腑',
+            meridianInfo: '1.膀胱与肾相表里，主储尿排尿；2.与骶髂部位及下腹相关；3.主治膀胱炎、腰骶痛、下腹疼痛、小便异常等。',
+            xu: '小便频数清长、遗尿、膀胱无力、腰骶冷痛、下腹坠胀感、小便失禁等虚寒症。',
+            shi: '急性膀胱炎、尿频尿急尿痛、尿血、腰骶部剧痛、下腹部胀痛、小便浑浊、膀胱结石等实热症。'
+        }
+    };
+
+    // 手井穴对应的检查位置（背俞穴编号 num）→ 解读 key 的映射
+    // backShuHand: 3,2,16,6,4,7,17,13,5,18 → 手井1-10
+    const HAND_JIEDA_KEYS = ['手井1','手井2','手井3','手井4','手井5','手井6','手井7','手井8','手井9','手井10'];
+    // backShuFoot: 11,9,15,12,20,8,21,10,14,19 → 足井1-10
+    const FOOT_JIEDA_KEYS = ['足井1','足井2','足井3','足井4','足井5','足井6','足井7','足井8','足井9','足井10'];
+
+    function renderAnalysis() {
+        const r = currentRecord;
+        if (!r) return;
+
+        const items = [];
+
+        // 分析 backShuHand 的虚实情况
+        const handMedian = calcMedianForRecord(r, 'backShuHand');
+        if (handMedian !== null) {
+            r.backShuHand.forEach((p, i) => {
+                const key = HAND_JIEDA_KEYS[i];
+                const info = JING_LUO_JIEDA[key];
+                if (!info) return;
+
+                const lv = p.left !== '' ? Number(p.left) : null;
+                const rv = p.right !== '' ? Number(p.right) : null;
+                if (lv === null && rv === null) return;
+
+                // 使用与界面标圈完全一致的逻辑
+                const leftMark = calcMarkAndStar(p.left, handMedian, p.right);
+                const rightMark = calcMarkAndStar(p.right, handMedian, p.left);
+
+                let isXu = leftMark.cls === 'mark-xu' || rightMark.cls === 'mark-xu';
+                let isShi = leftMark.cls === 'mark-shi' || rightMark.cls === 'mark-shi';
+                let isMix = leftMark.star || rightMark.star;
+
+                if (isXu || isShi || isMix) {
+                    items.push({ key, info, isXu, isShi, isMix, lv, rv });
+                }
+            });
+        }
+
+        // 分析 backShuFoot 的虚实情况
+        const footMedian = calcMedianForRecord(r, 'backShuFoot');
+        if (footMedian !== null) {
+            r.backShuFoot.forEach((p, i) => {
+                const key = FOOT_JIEDA_KEYS[i];
+                const info = JING_LUO_JIEDA[key];
+                if (!info) return;
+
+                const lv = p.left !== '' ? Number(p.left) : null;
+                const rv = p.right !== '' ? Number(p.right) : null;
+                if (lv === null && rv === null) return;
+
+                // 使用与界面标圈完全一致的逻辑
+                const leftMark = calcMarkAndStar(p.left, footMedian, p.right);
+                const rightMark = calcMarkAndStar(p.right, footMedian, p.left);
+
+                let isXu = leftMark.cls === 'mark-xu' || rightMark.cls === 'mark-xu';
+                let isShi = leftMark.cls === 'mark-shi' || rightMark.cls === 'mark-shi';
+                let isMix = leftMark.star || rightMark.star;
+
+                if (isXu || isShi || isMix) {
+                    items.push({ key, info, isXu, isShi, isMix, lv, rv });
+                }
+            });
+        }
+
+        const body = document.getElementById('analysisBody');
+        if (!body) return;
+
+        if (items.length === 0) {
+            body.innerHTML = '<div class="analysis-empty">📊 所有穴位数值均在正常范围内，暂无异常提示</div>';
+            return;
+        }
+
+        let html = '';
+        items.forEach(item => {
+            const { info, isXu, isShi, isMix } = item;
+            let badges = '';
+            if (isXu && isShi) badges = '<span style="background:#E65100;color:#fff;font-size:10px;padding:2px 7px;border-radius:8px;margin-left:4px;">虚实夹杂</span>';
+            else if (isXu) badges = '<span style="background:rgba(211,47,47,0.15);color:var(--red);font-size:10px;padding:2px 7px;border-radius:8px;margin-left:4px;border:1px solid rgba(211,47,47,0.3);">虚证</span>';
+            else if (isShi) badges = '<span style="background:rgba(33,33,33,0.1);color:#212121;font-size:10px;padding:2px 7px;border-radius:8px;margin-left:4px;border:1px solid rgba(33,33,33,0.2);">实证</span>';
+            if (isMix && !(isXu && isShi)) badges += '<span style="background:#FFF8E1;color:#E65100;font-size:10px;padding:2px 7px;border-radius:8px;margin-left:4px;">左右失衡⭐</span>';
+
+            html += `<div class="analysis-item">
+                <div class="analysis-item-title">
+                    <span class="analysis-point-badge">${info.label}</span>
+                    <span class="analysis-point-name">${info.organ}·${info.meridian}</span>
+                    ${badges}
+                    <span class="analysis-point-pos">椎体${info.pos}</span>
+                </div>
+                <div class="analysis-meridian-info">${info.meridianInfo}</div>
+                <div class="analysis-cols">
+                    ${(isXu && !isShi) ? `<div class="analysis-col-xu" style="grid-column:1/-1;">
+                        <div class="analysis-col-label"><div class="analysis-col-dot"></div>虚（红圈）</div>
+                        <div class="analysis-col-text">${info.xu}</div>
+                    </div>` : ''}
+                    ${(!isXu && isShi) ? `<div class="analysis-col-shi" style="grid-column:1/-1;">
+                        <div class="analysis-col-label"><div class="analysis-col-dot"></div>实（黑圈）</div>
+                        <div class="analysis-col-text">${info.shi}</div>
+                    </div>` : ''}
+                    ${(isXu && isShi) ? `<div class="analysis-col-xu">
+                        <div class="analysis-col-label"><div class="analysis-col-dot"></div>虚（红圈）</div>
+                        <div class="analysis-col-text">${info.xu}</div>
+                    </div>
+                    <div class="analysis-col-shi">
+                        <div class="analysis-col-label"><div class="analysis-col-dot"></div>实（黑圈）</div>
+                        <div class="analysis-col-text">${info.shi}</div>
+                    </div>` : ''}
+                    ${(!isXu && !isShi && isMix) ? `<div class="analysis-col-xu">
+                        <div class="analysis-col-label"><div class="analysis-col-dot"></div>虚（红圈）</div>
+                        <div class="analysis-col-text">${info.xu}</div>
+                    </div>
+                    <div class="analysis-col-shi">
+                        <div class="analysis-col-label"><div class="analysis-col-dot"></div>实（黑圈）</div>
+                        <div class="analysis-col-text">${info.shi}</div>
+                    </div>` : ''}
+                </div>
+            </div>`;
+        });
+        body.innerHTML = html;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderList();
+        
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    });
+    </script>
+</body>
+</html>
